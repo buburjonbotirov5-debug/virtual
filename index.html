@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mening Virtual Do'stim</title>
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #f8fafc;
+            --chat-bg: #ffffff;
+            --text-color: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 85vh;
+            background: var(--chat-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Chat sarlavhasi */
+        .chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-info h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .header-info p {
+            margin: 2px 0 0 0;
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        .author-tag {
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        /* Xabarlar maydoni */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: #f1f5f9;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            background-color: white;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .message.user {
+            background-color: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Yozish qismi */
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Sarlavha -->
+        <div class="chat-header">
+            <div class="avatar">🤖</div>
+            <div class="header-info">
+                <h2>Alisher (Virtual Do'st)</h2>
+                <p>Sizning sirdoshingiz va yordamchingiz</p>
+                <div class="author-tag">Muallif: Botirov Boburjon</div>
+            </div>
+        </div>
+
+        <!-- Xabarlar -->
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Salom! Men sizning virtual do'stingiz Alisherman. Bugun kayfiyatingiz qanday? Menga istalgan mavzuda savol berishingiz mumkin! 😊</div>
+        </div>
+
+        <!-- Forma -->
+        <div class="chat-input-area">
+            <input type="text" id="user-input" placeholder="Xabar yozing..." autocomplete="off" onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Yuborish</button>
+        </div>
+    </div>
+
+    <script>
+        const messagesContainer = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            // Foydalanuvchi xabarini chiqarish
+            appendMessage(text, 'user');
+            userInput.value = "";
+
+            // Botning javob berishini biroz kutish (realistik bo'lishi uchun)
+            setTimeout(() => {
+                const botReply = getBotResponse(text);
+                appendMessage(botReply, 'bot');
+                speakText(botReply);
+            }, 600);
+        }
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            messagesContainer.appendChild(messageDiv);
+            
+            // Avtomatik pastga surish
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Virtual do'stning mantiqi va javoblari
+        function getBotResponse(input) {
+            input = input.toLowerCase();
+
+            if (input.includes("salom") || input.includes("assalomu alaykum")) {
+                return "Assalomu alaykum! Ishlaringiz yaxshimi? Bugun qanday qiziqarli suhbat quramiz?";
+            } else if (input.includes("isming nima") || input.includes("kimsan")) {
+                return "Mening ismim Alisher. Men sizning virtual do'stingizman. Meni Botirov Boburjon yaratgan!";
+            } else if (input.includes("kayfiyat") || input.includes("qalaysan")) {
+                return "Rahmat, kayfiyatim a'lo! Siz bilan suhbatlashib turganimdan xursandman. O'zingiznikichi?";
+            } else if (input.includes("zerikdim") || input.includes("nima qilay")) {
+                return "Keling, biron qiziqarli mavzuda gaplashamiz yoki kitob, film muhokama qilamiz. Yoki biron latifa aytib berayinmi?";
+            } else if (input.includes("latifa") || input.includes("hazil")) {
+                return "Xo'sh... Bir kuni o'qituvchi o'quvchidan so'rabdi: — Nega darsga kechikib kelding? O'quvchi: — Soat 8 da kelish kerak edi, men kelganimda soat allaqachon 9 bo'lib qolgandi! 😄";
+            } else if (input.includes("rahmat") || input.includes("katta raxmat")) {
+                return "Arzimaydi! Do'stingiz doim yordam berishga tayyor. Yana qanday savollaringiz bor?";
+            } else if (input.includes("ob-havo") || input.includes("ob havo")) {
+                return "Afsuski, menda internetdagi real ob-havo ma'lumotlarini tekshirish imkoni yo'q, lekin tashqariga qarab bir nafas olib kelish foydadan holi emas! 🌤️";
+            } else {
+                const randomReplies = [
+                    "Qiziq mavzu ekan! Bu haqida yana nima deya olasiz?",
+                    "Hmm, bu haqda chuqur o'ylab ko'rish kerak ekan...",
+                    "Tushunarli. Boshqa qanday mavzularda gaplashishni yoqtirasiz?",
+                    "Ajoyib! Siz bilan suhbatlashish juda maroqli.",
+                    "Bu savolingizga aniq javob topishga harakat qilaman, biroq do'st sifatida sizni qo'llab-quvvatlayman!"
+                ];
+                return randomReplies[Math.floor(Math.random() * randomReplies.length)];
+            }
+        }
+
+        // Brauzer orqali ovoz chiqarib o'qish funksiyasi
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'uz-UZ'; // O'zbek tili
+                utterance.rate = 1.0;     // Tezligi
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    </script>
+</body>
+</html>
